@@ -55,6 +55,16 @@ export default async function Login({
 }) {
   if (await currentUser()) redirect('/portal?start=1');
   const { error } = await searchParams;
+  const googleEnabled = Boolean(
+    process.env.SUPABASE_URL &&
+    process.env.SUPABASE_PUBLISHABLE_KEY &&
+    process.env.APP_URL,
+  );
+  const demoEnabled =
+    !process.env.SUPABASE_URL &&
+    !process.env.SUPABASE_PUBLISHABLE_KEY &&
+    process.env.APP_MODE === 'development' &&
+    process.env.NODE_ENV !== 'production';
   return (
     <div className="login-site">
       <header className="site-header container">
@@ -67,15 +77,20 @@ export default async function Login({
         <section className="login-panel">
           <h1>Sign in to PlacementBridge</h1>
           <p className="login-description">
-            Sign in with Google to register as a student. Other roles require
-            administrator approval.
+            {googleEnabled
+              ? 'Sign in with Google to register as a student. Other roles require administrator approval.'
+              : demoEnabled
+                ? 'Sign in with a local demo account.'
+                : 'Sign-in is unavailable until Google authentication is configured.'}
           </p>
           {error && (
             <p className="feedback error" role="alert">
-              Sign-in failed. Check your demo credentials.
+              {error === 'oauth'
+                ? 'Google sign-in did not complete. Please try again.'
+                : 'Sign-in failed. Check your demo credentials.'}
             </p>
           )}
-          {process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY && (
+          {googleEnabled && (
             <form
               action={async () => {
                 'use server';
@@ -95,37 +110,36 @@ export default async function Login({
               <button className="button">Continue with Google</button>
             </form>
           )}
-          {process.env.APP_MODE === 'development' &&
-            process.env.NODE_ENV !== 'production' && (
-              <form
-                id="credentials"
-                className="form"
-                action={async (data) => {
-                  'use server';
-                  await authenticate(data.get('email'), data.get('password'));
-                }}
-              >
-                <label htmlFor="email">Email</label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="username"
-                />
-                <label htmlFor="password">Password</label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                />
-                <button className="button">Sign in</button>
-              </form>
-            )}
+          {demoEnabled && (
+            <form
+              id="credentials"
+              className="form"
+              action={async (data) => {
+                'use server';
+                await authenticate(data.get('email'), data.get('password'));
+              }}
+            >
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                autoComplete="username"
+              />
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autoComplete="current-password"
+              />
+              <button className="button">Sign in</button>
+            </form>
+          )}
         </section>
-        {(await localDemoEnabled()) && (
+        {demoEnabled && (await localDemoEnabled()) && (
           <aside
             className="login-panel demo-panel"
             aria-labelledby="demo-accounts"
