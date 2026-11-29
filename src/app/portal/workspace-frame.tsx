@@ -1,5 +1,7 @@
 'use client';
 
+import { ThemeSwitch } from '../theme-switch';
+
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { viewUrl, type View } from '@/lib/workspace';
@@ -197,6 +199,7 @@ export function WorkspaceFrame({
             </span>
           </div>
           <div className="workspace-toolbar-actions">
+            <ThemeSwitch />
             <span className="demo-label">Synthetic demo</span>
             <Link
               className="workspace-profile"

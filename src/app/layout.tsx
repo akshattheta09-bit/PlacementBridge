@@ -1,6 +1,7 @@
 import './globals.css';
 import './experience.css';
 import './bulletin.css';
+import './theme.css';
 
 import type { Metadata } from 'next';
 
@@ -16,7 +17,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{const t=localStorage.getItem('placementbridge.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}",
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

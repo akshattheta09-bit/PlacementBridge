@@ -1,0 +1,45 @@
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+.theme-switch {
+  width: auto;
+  min-width: 76px;
+  min-height: 38px;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .workspace-bar {
+    gap: 5px;
+  }
+  .workspace-bar-main,
+  .workspace-toolbar-actions {
+    gap: 5px;
+  }
+  .workspace-profile .profile-link-label {
+    display: none;
+  }
+  .site-header nav {
+    gap: 8px;
+  }
+  .site-header .wordmark {
+    min-width: 0;
+  }
+  .workspace-main {
+    padding-inline: 14px;
+  }
+  .dashboard-search > div {
+    flex-wrap: wrap;
+  }
+  .dashboard-search input {
+    min-width: min(100%, 175px);
+  }
+}

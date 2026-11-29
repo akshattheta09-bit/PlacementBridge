@@ -1,3 +1,4 @@
+import { ThemeSwitch } from './theme-switch';
 import Link from 'next/link';
 import { Brand } from './identity';
 import { SampleRegister } from './sample-register';
@@ -12,6 +13,7 @@ export default function Home() {
         <div className="container site-header">
           <Brand />
           <nav aria-label="Public navigation">
+            <ThemeSwitch />
             <a className="desktop-link" href="#publication">
               Publication process
             </a>

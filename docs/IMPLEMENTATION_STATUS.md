@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-11-20.
+Last updated: 2026-11-29.
 
 | Module | Status | Working functionality | Remaining / limitations | Security review | Tests |
 |---|---|---|---|---|---|
@@ -19,3 +19,7 @@ The public example pairs a seeded original notice with a sourced correction. The
 The fixture migration marks the exact legacy smoke notices as archived fixtures. Their database rows and audit records remain intact. Run future workflow smoke checks against a separate local database and application instance so test notices do not appear in a shared demo.
 
 Google Auth and role approvals are implemented on the feature branch but not yet verified against a real Supabase project. See docs/architecture/google-auth.md.
+
+## Theme and responsive layouts
+
+The landing page, sign-in, and workspace share System, Light, and Dark settings. The browser stores the preference. Dark mode persisted after reload, and the landing page, administrator overview, and profile fit a 375 px browser viewport without horizontal overflow. Type checking, lint, and all eight tests passed.

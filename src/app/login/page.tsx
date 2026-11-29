@@ -1,3 +1,4 @@
+import { ThemeSwitch } from '../theme-switch';
 import { AuthError } from 'next-auth';
 import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
@@ -83,6 +84,7 @@ export default async function Login({
     <div className="login-site">
       <header className="site-header container">
         <Brand />
+        <ThemeSwitch />
         <Link className="text-link" href="/">
           Back to home
         </Link>

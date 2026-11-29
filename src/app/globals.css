@@ -1,15 +1,15 @@
 @import 'tailwindcss';
 
 :root {
-  color-scheme: light;
-  --paper: #f5f7fa;
-  --surface: #fff;
-  --ink: #172130;
-  --muted: #505e70;
-  --line: #dce2ea;
-  --brand: #244a73;
-  --navy: #14253b;
-  --selected: #e9f0f8;
+  color-scheme: light dark;
+  --paper: light-dark(#f5f7fa, #121824);
+  --surface: light-dark(#fff, #1c2534);
+  --ink: light-dark(#172130, #edf2fa);
+  --muted: light-dark(#505e70, #afbbcf);
+  --line: light-dark(#dce2ea, #39475e);
+  --brand: light-dark(#244a73, #a7c8f5);
+  --navy: light-dark(#14253b, #dbe9fd);
+  --selected: light-dark(#e9f0f8, #293b55);
   --radius: 6px;
   font-family:
     'Inter',
@@ -37,7 +37,7 @@ summary {
   outline-offset: 4px;
 }
 :focus-visible {
-  outline: 2px solid #316aa0;
+  outline: 2px solid light-dark(#316aa0, #a7c8f5);
 }
 button,
 summary {
@@ -70,14 +70,14 @@ textarea {
   padding: 9px 16px;
   border: 1px solid var(--brand);
   border-radius: var(--radius);
-  background: var(--brand);
-  color: #fff;
+  background: light-dark(#244a73, #a7c8f5);
+  color: light-dark(#fff, #14253b);
   font-size: 14px;
   font-weight: 650;
   text-align: center;
 }
 .button:hover {
-  background: var(--navy);
+  background: light-dark(#14253b, #c4ddff);
 }
 .button.outline {
   border-color: var(--line);
@@ -86,7 +86,7 @@ textarea {
 }
 .button.outline:hover {
   background: var(--selected);
-  border-color: #aabbd0;
+  border-color: light-dark(#aabbd0, #617897);
 }
 .text-link {
   width: fit-content;
@@ -167,7 +167,7 @@ textarea {
   left: 8px;
   z-index: 3;
   transform: translateY(-200%);
-  background: #fff;
+  background: light-dark(#fff, #1c2534);
   padding: 10px;
 }
 .skip-link:focus {
@@ -181,7 +181,7 @@ textarea {
   display: flex;
   flex-direction: column;
   padding: 24px 16px 16px;
-  background: #eef2f6;
+  background: light-dark(#eef2f6, #192332);
   color: var(--ink);
   border-inline-end: 1px solid var(--line);
 }
@@ -212,13 +212,13 @@ textarea {
   font-size: 14px;
 }
 .workspace-nav a:hover {
-  background: #e5eaf1;
+  background: light-dark(#e5eaf1, #27364c);
   color: var(--ink);
 }
 .workspace-nav a[aria-current='page'] {
-  background: #dfe8f3;
+  background: light-dark(#dfe8f3, #2c405e);
   border-color: var(--brand);
-  color: #193c63;
+  color: light-dark(#193c63, #c0d7f8);
   font-weight: 650;
 }
 .sidebar-account {
@@ -248,7 +248,7 @@ textarea {
   height: 34px;
   border-radius: 50%;
   color: var(--navy);
-  background: #dfe8f3;
+  background: light-dark(#dfe8f3, #2c405e);
   font-size: 11px;
   font-weight: 750;
 }
@@ -343,19 +343,19 @@ textarea {
 .status {
   padding: 2px 7px;
   border-radius: 3px;
-  background: #edf0f4;
-  color: #435267;
+  background: light-dark(#edf0f4, #2a374c);
+  color: light-dark(#435267, #c0cde0);
   font-size: 11px;
   font-weight: 650;
 }
 .status-published,
 .status-approved {
-  color: #30533c;
-  background: #e9f0f8;
+  color: light-dark(#30533c, #a6dab4);
+  background: light-dark(#e9f0f8, #293b55);
 }
 .status-pending_review {
-  background: #f6ead1;
-  color: #704e21;
+  background: light-dark(#f6ead1, #3e3021);
+  color: light-dark(#704e21, #f0c995);
 }
 .notice h3 {
   margin: 8px 0 4px;
@@ -404,9 +404,9 @@ textarea {
 .correction-note {
   margin-top: 12px;
   padding: 10px 14px;
-  background: #eff4fa;
+  background: light-dark(#eff4fa, #233149);
   font-size: 13px;
-  border-left: 2px solid #6e8daf;
+  border-left: 2px solid light-dark(#6e8daf, #7d9ec8);
 }
 .correction-note div {
   display: grid;
@@ -421,15 +421,15 @@ textarea {
 .feedback {
   padding: 10px 14px;
   margin-bottom: 14px;
-  border-left: 3px solid #668369;
-  background: #e7f0e4;
+  border-left: 3px solid light-dark(#668369, #a2c8a2);
+  background: light-dark(#e7f0e4, #233a32);
   color: var(--brand);
   font-size: 14px;
 }
 .feedback.error {
-  border-color: #9a413d;
-  background: #f7e8e6;
-  color: #812a25;
+  border-color: light-dark(#9a413d, #f09b96);
+  background: light-dark(#f7e8e6, #49282a);
+  color: light-dark(#812a25, #ffb6b0);
 }
 .composer {
   max-width: 720px;
@@ -444,9 +444,9 @@ textarea {
 .form textarea {
   display: block;
   width: 100%;
-  border: 1px solid #b5c1b8;
+  border: 1px solid light-dark(#b5c1b8, #64748b);
   border-radius: 4px;
-  background: #fff;
+  background: light-dark(#fff, #1c2534);
   padding: 10px 11px;
   margin-bottom: 16px;
 }
@@ -617,7 +617,7 @@ td {
   line-height: 1.55;
 }
 .demo-panel {
-  background: #edf1f6;
+  background: light-dark(#edf1f6, #192332);
 }
 .demo-picker {
   margin: 0;
@@ -640,7 +640,7 @@ td {
   border-top: 1px solid var(--line);
 }
 .demo-account:hover {
-  background: #e0e8f2;
+  background: light-dark(#e0e8f2, #293b55);
 }
 .demo-account span,
 .demo-account small {
