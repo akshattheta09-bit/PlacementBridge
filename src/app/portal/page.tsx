@@ -405,67 +405,76 @@ export default async function Portal({
         ],
       }
     : where;
-  const [results, reviewCount, target, accounts, requests] = await Promise.all([
-    list
-      ? db.announcement.findMany({
-          where: noticeId ? { ...where, id: noticeId } : filters,
-          include: relations,
-          orderBy: [
-            { publishedAt: { sort: 'desc', nulls: 'first' } },
-            { updatedAt: 'desc' },
-            { id: 'asc' },
-          ],
-          skip: browsingNotices ? (page - 1) * pageSize : 0,
-          take: browsingNotices ? pageSize + 1 : view === 'overview' ? 5 : 1,
-        })
-      : [],
-    officer && view === 'overview'
-      ? db.announcement.count({ where: reviewQueue })
-      : null,
-    officer && view === 'compose' && correctionId
-      ? db.announcement.findFirst({
-          where: { ...published, id: correctionId, correction: null },
-          select: { id: true, title: true },
-        })
-      : null,
-    admin && view === 'accounts'
-      ? db.user.findMany({
-          where: scope,
-          orderBy: { name: 'asc' },
-          take: 100,
-          select: {
-            id: true,
-            name: true,
-            active: true,
-            roles: {
-              where: {
-                revokedAt: null,
-                OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-              },
-              select: { role: true },
-            },
-          },
-        })
-      : [],
-    view === 'accounts' && admin
-      ? db.roleRequest.findMany({
-          where: {
-            status: 'PENDING',
-            user: { institutionId: user.institutionId },
-          },
-          include: { user: { select: { name: true, email: true } } },
-          orderBy: { createdAt: 'asc' },
-          take: 100,
-        })
-      : view === 'profile'
-        ? db.roleRequest.findMany({
-            where: { userId: user.id },
-            include: { user: { select: { name: true, email: true } } },
-            orderBy: { createdAt: 'desc' },
-            take: 20,
+  const [results, reviewCount, target, accounts, requests, pendingRoleCount] =
+    await Promise.all([
+      list
+        ? db.announcement.findMany({
+            where: noticeId ? { ...where, id: noticeId } : filters,
+            include: relations,
+            orderBy: [
+              { publishedAt: { sort: 'desc', nulls: 'first' } },
+              { updatedAt: 'desc' },
+              { id: 'asc' },
+            ],
+            skip: browsingNotices ? (page - 1) * pageSize : 0,
+            take: browsingNotices ? pageSize + 1 : view === 'overview' ? 5 : 1,
           })
         : [],
-  ]);
+      officer && view === 'overview'
+        ? db.announcement.count({ where: reviewQueue })
+        : null,
+      officer && view === 'compose' && correctionId
+        ? db.announcement.findFirst({
+            where: { ...published, id: correctionId, correction: null },
+            select: { id: true, title: true },
+          })
+        : null,
+      admin && view === 'accounts'
+        ? db.user.findMany({
+            where: scope,
+            orderBy: { name: 'asc' },
+            take: 100,
+            select: {
+              id: true,
+              name: true,
+              active: true,
+              roles: {
+                where: {
+                  revokedAt: null,
+                  OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+                },
+                select: { role: true },
+              },
+            },
+          })
+        : [],
+      view === 'accounts' && admin
+        ? db.roleRequest.findMany({
+            where: {
+              status: 'PENDING',
+              user: { institutionId: user.institutionId },
+            },
+            include: { user: { select: { name: true, email: true } } },
+            orderBy: { createdAt: 'asc' },
+            take: 100,
+          })
+        : view === 'profile'
+          ? db.roleRequest.findMany({
+              where: { userId: user.id },
+              include: { user: { select: { name: true, email: true } } },
+              orderBy: { createdAt: 'desc' },
+              take: 20,
+            })
+          : [],
+      admin && view === 'overview'
+        ? db.roleRequest.count({
+            where: {
+              status: 'PENDING',
+              user: { institutionId: user.institutionId },
+            },
+          })
+        : null,
+    ]);
   const hasMore =
     browsingNotices && results.length > pageSize && page < maxPage;
   const items = browsingNotices ? results.slice(0, pageSize) : results;
@@ -509,7 +518,55 @@ export default async function Portal({
     params.result && Object.hasOwn(feedback, params.result)
       ? feedback[params.result as keyof typeof feedback]
       : null;
-  const listTitle = view === 'overview' ? 'Latest updates' : null;
+  const listTitle = view === 'overview' ? 'Latest published updates' : null;
+  const overview = view === 'overview';
+  const shortcuts = [
+    ...(reviewCount !== null
+      ? [
+          {
+            view: 'review' as const,
+            title: 'Review queue',
+            summary:
+              reviewCount === 1
+                ? '1 notice ready for review or publication'
+                : `${reviewCount} notices ready for review or publication`,
+          },
+        ]
+      : []),
+    ...(pendingRoleCount !== null
+      ? [
+          {
+            view: 'accounts' as const,
+            title: 'Account approvals',
+            summary:
+              pendingRoleCount === 1
+                ? '1 role request waiting for a decision'
+                : `${pendingRoleCount} role requests waiting for a decision`,
+          },
+        ]
+      : []),
+    ...(reader
+      ? [
+          {
+            view: 'announcements' as const,
+            title: 'Announcements',
+            summary: officer
+              ? 'Find drafts and published notices'
+              : 'Browse notices from the placement office',
+          },
+          {
+            view: 'corrections' as const,
+            title: 'Corrections',
+            summary: 'Check changes to published notices',
+          },
+        ]
+      : []),
+    {
+      view: 'profile' as const,
+      title: 'My profile',
+      summary: 'Manage preferences and request roles',
+    },
+  ];
 
   return (
     <WorkspaceFrame
@@ -525,11 +582,10 @@ export default async function Portal({
       }}
     >
       <div
-        className={
-          view === 'overview' ? 'page-heading bulletin-heading' : 'page-heading'
-        }
+        className={overview ? 'page-heading dashboard-heading' : 'page-heading'}
       >
         <div>
+          {overview && <p className="dashboard-role">{role}</p>}
           <h1>
             {view === 'overview'
               ? officer
@@ -544,20 +600,25 @@ export default async function Portal({
         </div>
         {officer && ['overview', 'announcements'].includes(view) && (
           <div className="desk-actions">
-            {reviewCount !== null && (
-              <Link className="button outline" href={viewUrl('review')}>
-                Review queue{' '}
-                {reviewCount > 0 && (
-                  <span className="queue-count">{reviewCount}</span>
-                )}
-              </Link>
-            )}
             <Link className="button" href={viewUrl('compose')}>
               New announcement
             </Link>
           </div>
         )}
       </div>
+      {overview && (
+        <nav className="dashboard-shortcuts" aria-label="Workspace shortcuts">
+          {shortcuts.map((shortcut) => (
+            <Link key={shortcut.view} href={viewUrl(shortcut.view)}>
+              <div>
+                <strong>{shortcut.title}</strong>
+                <p>{shortcut.summary}</p>
+              </div>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </nav>
+      )}
       {message && (
         <p className="feedback" role="status">
           {message}
