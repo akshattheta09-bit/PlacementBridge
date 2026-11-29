@@ -606,19 +606,6 @@ export default async function Portal({
           </div>
         )}
       </div>
-      {overview && (
-        <nav className="dashboard-shortcuts" aria-label="Workspace shortcuts">
-          {shortcuts.map((shortcut) => (
-            <Link key={shortcut.view} href={viewUrl(shortcut.view)}>
-              <div>
-                <strong>{shortcut.title}</strong>
-                <p>{shortcut.summary}</p>
-              </div>
-              <span aria-hidden="true">→</span>
-            </Link>
-          ))}
-        </nav>
-      )}
       {message && (
         <p className="feedback" role="status">
           {message}
@@ -656,7 +643,7 @@ export default async function Portal({
           )}
         </form>
       )}
-      <div>
+      <div className={overview && list ? 'dashboard-layout' : undefined}>
         {list && (
           <section
             className="notice-list"
@@ -669,6 +656,22 @@ export default async function Portal({
                   View all →
                 </Link>
               </div>
+            )}
+            {overview && (
+              <form className="dashboard-search" action="/portal" role="search">
+                <input type="hidden" name="view" value="announcements" />
+                <label htmlFor="dashboard-query">Find a notice</label>
+                <div>
+                  <input
+                    id="dashboard-query"
+                    name="q"
+                    type="search"
+                    maxLength={120}
+                    placeholder="Search by title or source"
+                  />
+                  <button className="button outline">Search</button>
+                </div>
+              </form>
             )}
             {noticeId && (
               <Link className="text-link" href={viewUrl(view)}>
@@ -729,6 +732,24 @@ export default async function Portal({
               </nav>
             )}
           </section>
+        )}
+        {overview && (
+          <nav className="dashboard-work" aria-label="Workspace shortcuts">
+            <h2>
+              {officer || admin ? 'Work queue and shortcuts' : 'Quick links'}
+            </h2>
+            <div className="dashboard-shortcuts">
+              {shortcuts.map((shortcut) => (
+                <Link key={shortcut.view} href={viewUrl(shortcut.view)}>
+                  <div>
+                    <strong>{shortcut.title}</strong>
+                    <p>{shortcut.summary}</p>
+                  </div>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              ))}
+            </div>
+          </nav>
         )}
       </div>
       {view === 'compose' &&

@@ -368,3 +368,73 @@
 .dashboard-shortcuts span {
   color: var(--brand);
 }
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 285px);
+  gap: 16px;
+  align-items: start;
+}
+.dashboard-work {
+  min-width: 0;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.dashboard-work h2 {
+  padding: 14px 15px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.dashboard-work .dashboard-shortcuts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  margin: 0;
+  padding: 8px;
+  gap: 4px;
+}
+.dashboard-work .dashboard-shortcuts a {
+  min-height: 56px;
+  border-color: transparent;
+}
+.dashboard-work .dashboard-shortcuts a:hover {
+  border-color: #8ba4bf;
+}
+.dashboard-search {
+  padding: 12px clamp(14px, 3vw, 22px);
+  background: #f6f8fb;
+  border-bottom: 1px solid var(--line);
+}
+.dashboard-search label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.dashboard-search > div {
+  display: flex;
+  gap: 8px;
+}
+.dashboard-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid #a8b4c2;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+@container workspace (max-width: 780px) {
+  .dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container workspace (max-width: 460px) {
+  .dashboard-heading .desk-actions,
+  .dashboard-heading .desk-actions .button {
+    width: 100%;
+  }
+  .bulletin-row {
+    min-height: 76px;
+  }
+}
