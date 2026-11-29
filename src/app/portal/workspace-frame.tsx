@@ -17,6 +17,7 @@ const navSymbols: Record<View, string> = {
   cases: '▣',
   accounts: '♙',
   profile: '○',
+  notifications: '◉',
 };
 const mobileViewport = '(max-width: 760px)';
 
@@ -26,6 +27,7 @@ type FrameProps = {
   title: string;
   displayName: string;
   role: string;
+  pendingRequests: number;
   signOutAction: () => Promise<void>;
   children: ReactNode;
 };
@@ -36,6 +38,7 @@ export function WorkspaceFrame({
   title,
   displayName,
   role,
+  pendingRequests,
   signOutAction,
   children,
 }: FrameProps) {
@@ -200,6 +203,23 @@ export function WorkspaceFrame({
           </div>
           <div className="workspace-toolbar-actions">
             <ThemeSwitch />
+            <Link
+              className="inbox-link"
+              href={viewUrl('notifications')}
+              aria-label={
+                pendingRequests
+                  ? `Notifications, ${pendingRequests} pending role ${pendingRequests === 1 ? 'request' : 'requests'}`
+                  : 'Notifications'
+              }
+              title="Notifications"
+            >
+              <span aria-hidden="true" className="inbox-icon" />
+              {pendingRequests > 0 && (
+                <span className="inbox-count" aria-hidden="true">
+                  {pendingRequests > 99 ? '99+' : pendingRequests}
+                </span>
+              )}
+            </Link>
             <span className="demo-label">Synthetic demo</span>
             <Link
               className="workspace-profile"

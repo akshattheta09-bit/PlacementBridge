@@ -2,6 +2,7 @@ import './globals.css';
 import './experience.css';
 import './bulletin.css';
 import './theme.css';
+import './portal.css';
 
 import type { Metadata } from 'next';
 

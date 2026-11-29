@@ -23,3 +23,9 @@ Google Auth and role approvals are implemented on the feature branch but not yet
 ## Theme and responsive layouts
 
 The landing page, sign-in, and workspace share System, Light, and Dark settings. The browser stores the preference. Dark mode persisted after reload, and the landing page, administrator overview, and profile fit a 375 px browser viewport without horizontal overflow. Type checking, lint, and all eight tests passed.
+
+## Role dashboards and request notifications
+
+The student bulletin, officer publication desk, grievance reviewer workspace and administrator access queue prioritize the work available to each role. Both demonstration officers share the officer role and independent review rules. Accounts with multiple roles land on the highest-priority dashboard in this order: administrator, officer, reviewer, student.
+
+The in-app inbox reads the existing role request records. Administrators see pending requests from their institution and applicants see their own latest requests and decisions. Links open the matching request in Accounts or Profile. This slice needs no migration. Email, push, read tracking and notifications from other modules are outside this slice.

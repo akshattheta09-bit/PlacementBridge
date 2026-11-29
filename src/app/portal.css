@@ -1,0 +1,224 @@
+.workspace {
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.workspace-main {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 26px);
+  padding-block: clamp(20px, 3vw, 36px) 48px;
+}
+
+.workspace-main .page-heading {
+  margin: 0;
+}
+
+.workspace-main .page-heading h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 660;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.workspace-main h2 {
+  font-size: clamp(17px, 2vw, 21px);
+  letter-spacing: -0.025em;
+}
+
+.workspace-main .page-heading p {
+  font-size: 15px;
+  max-width: 62ch;
+}
+
+.workspace-main .page-heading .dashboard-role {
+  font-size: 12px;
+  margin-block: 0 8px;
+}
+
+.workspace-main .desk-heading {
+  --desk-accent: light-dark(#2b5d92, #9dc7f6);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-block-start: 3px solid var(--desk-accent);
+  padding: clamp(18px, 3vw, 32px);
+}
+
+.workspace-main .desk-heading h1 {
+  color: var(--ink);
+  margin: 0;
+}
+.workspace-main .desk-heading p {
+  color: var(--muted);
+}
+.workspace-main .desk-heading .dashboard-role {
+  color: var(--desk-accent);
+}
+.workspace-main .desk-heading .button {
+  background: var(--ink);
+  color: var(--surface);
+}
+.workspace-main .desk-heading .button:hover {
+  background: var(--brand);
+}
+.workspace-main .desk-heading :focus-visible {
+  outline-color: var(--brand);
+}
+.desk-heading[data-desk='officer'] {
+  --desk-accent: light-dark(#146257, #8edbd1);
+}
+.desk-heading[data-desk='reviewer'] {
+  --desk-accent: light-dark(#7a4b27, #edb787);
+}
+.desk-heading[data-desk='admin'] {
+  --desk-accent: light-dark(#624189, #d1b4fb);
+}
+
+.activity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.desk-section {
+  margin: 0;
+  min-width: 0;
+}
+.desk-section > p,
+.publication-queue p {
+  color: var(--muted);
+  margin-block: 8px 12px;
+}
+.publication-queue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.publication-queue p {
+  margin-bottom: 0;
+}
+.case-status {
+  max-width: 680px;
+}
+
+.activity-row,
+.request-entry {
+  scroll-margin-top: 100px;
+  border-block-start: 1px solid var(--line);
+  padding-block: 12px;
+  overflow-wrap: anywhere;
+}
+.activity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+a.activity-row:hover {
+  background: var(--selected);
+}
+.activity-row:target,
+.request-entry:target {
+  background: var(--selected);
+}
+.activity-row small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.request-status {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.request-status[data-status='APPROVED'] {
+  color: light-dark(#166149, #8edead);
+}
+.request-status[data-status='DENIED'] {
+  color: light-dark(#9c392e, #ffa99f);
+}
+.request-form,
+.request-entry form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-block: 12px;
+}
+.request-form select {
+  width: auto;
+  max-width: 100%;
+}
+
+.inbox-link {
+  position: relative;
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+.inbox-link:hover {
+  background: var(--selected);
+}
+.inbox-icon {
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-radius: 8px 8px 3px 3px;
+  position: relative;
+}
+.inbox-icon::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 2px;
+  background: currentColor;
+  left: 3px;
+  bottom: -5px;
+}
+.inbox-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  padding: 0 4px;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 540px) {
+  .workspace-breadcrumb {
+    display: none;
+  }
+  .workspace .profile-link-label {
+    display: none;
+  }
+  .workspace-main .desk-heading .desk-actions {
+    width: 100%;
+  }
+  .workspace-main .dashboard-search input {
+    min-width: 0;
+  }
+  .workspace-main .list-heading {
+    flex-wrap: wrap;
+  }
+}

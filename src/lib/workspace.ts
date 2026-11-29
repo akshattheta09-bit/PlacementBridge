@@ -1,7 +1,7 @@
 import type { StartPage } from '@prisma/client';
 import { can, type Role } from './permissions';
 
-export type View = StartPage | 'compose' | 'profile';
+export type View = StartPage | 'compose' | 'profile' | 'notifications';
 
 export function viewUrl(view: View) {
   return view === 'overview' ? '/portal' : `/portal?view=${view}`;
@@ -27,10 +27,11 @@ export function workspaceNavigation(
     links.push({ view: 'cases', label: 'Assigned cases' });
   if (can(roles, 'admin.enter'))
     links.push({ view: 'accounts', label: 'Accounts' });
+  links.push({ view: 'notifications', label: 'Notifications' });
   links.push({ view: 'profile', label: 'My profile' });
   return links;
 }
 
 export function isStartPage(view: View): view is StartPage {
-  return view !== 'compose' && view !== 'profile';
+  return view !== 'compose' && view !== 'profile' && view !== 'notifications';
 }

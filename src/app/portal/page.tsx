@@ -48,7 +48,17 @@ const feedback = {
   submitted: 'Sent for independent review.',
   approved: 'Notice approved and ready to publish.',
   published: 'Notice published to the student bulletin.',
+  'role-approved': 'Role request approved.',
+  'role-denied': 'Role request denied.',
+  'role-unavailable': 'This request is no longer available for review.',
 };
+
+function requestStatus(status: string) {
+  if (status === 'PENDING') return 'Pending review';
+  if (status === 'APPROVED') return 'Approved';
+  if (status === 'DENIED') return 'Denied';
+  return status;
+}
 
 function noticeStatus(item: Notice) {
   if (
@@ -406,76 +416,87 @@ export default async function Portal({
         ],
       }
     : where;
-  const [results, reviewCount, target, accounts, requests, pendingRoleCount] =
-    await Promise.all([
-      list
-        ? db.announcement.findMany({
-            where: noticeId ? { ...where, id: noticeId } : filters,
-            include: relations,
-            orderBy: [
-              { publishedAt: { sort: 'desc', nulls: 'first' } },
-              { updatedAt: 'desc' },
-              { id: 'asc' },
-            ],
-            skip: browsingNotices ? (page - 1) * pageSize : 0,
-            take: browsingNotices ? pageSize + 1 : view === 'overview' ? 5 : 1,
-          })
-        : [],
-      officer && view === 'overview'
-        ? db.announcement.count({ where: reviewQueue })
-        : null,
-      officer && view === 'compose' && correctionId
-        ? db.announcement.findFirst({
-            where: { ...published, id: correctionId, correction: null },
-            select: { id: true, title: true },
-          })
-        : null,
-      admin && view === 'accounts'
-        ? db.user.findMany({
-            where: scope,
-            orderBy: { name: 'asc' },
-            take: 100,
-            select: {
-              id: true,
-              name: true,
-              active: true,
-              roles: {
-                where: {
-                  revokedAt: null,
-                  OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-                },
-                select: { role: true },
+  const [
+    results,
+    reviewCount,
+    target,
+    accounts,
+    requests,
+    pendingRoleCount,
+    myRequests,
+  ] = await Promise.all([
+    list
+      ? db.announcement.findMany({
+          where: noticeId ? { ...where, id: noticeId } : filters,
+          include: relations,
+          orderBy: [
+            { publishedAt: { sort: 'desc', nulls: 'first' } },
+            { updatedAt: 'desc' },
+            { id: 'asc' },
+          ],
+          skip: browsingNotices ? (page - 1) * pageSize : 0,
+          take: browsingNotices ? pageSize + 1 : view === 'overview' ? 5 : 1,
+        })
+      : [],
+    officer && view === 'overview'
+      ? db.announcement.count({ where: reviewQueue })
+      : null,
+    officer && view === 'compose' && correctionId
+      ? db.announcement.findFirst({
+          where: { ...published, id: correctionId, correction: null },
+          select: { id: true, title: true },
+        })
+      : null,
+    admin && view === 'accounts'
+      ? db.user.findMany({
+          where: scope,
+          orderBy: { name: 'asc' },
+          take: 100,
+          select: {
+            id: true,
+            name: true,
+            active: true,
+            roles: {
+              where: {
+                revokedAt: null,
+                OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
               },
+              select: { role: true },
             },
-          })
-        : [],
-      view === 'accounts' && admin
-        ? db.roleRequest.findMany({
-            where: {
-              status: 'PENDING',
-              user: { institutionId: user.institutionId },
-            },
-            include: { user: { select: { name: true, email: true } } },
-            orderBy: { createdAt: 'asc' },
-            take: 100,
-          })
-        : view === 'profile'
-          ? db.roleRequest.findMany({
-              where: { userId: user.id },
-              include: { user: { select: { name: true, email: true } } },
-              orderBy: { createdAt: 'desc' },
-              take: 20,
-            })
-          : [],
-      admin && view === 'overview'
-        ? db.roleRequest.count({
-            where: {
-              status: 'PENDING',
-              user: { institutionId: user.institutionId },
-            },
-          })
-        : null,
-    ]);
+          },
+        })
+      : [],
+    (view === 'accounts' || view === 'notifications' || view === 'overview') &&
+    admin
+      ? db.roleRequest.findMany({
+          where: {
+            status: 'PENDING',
+            userId: { not: user.id },
+            user: { institutionId: user.institutionId },
+          },
+          include: { user: { select: { name: true, email: true } } },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          take: 100,
+        })
+      : [],
+    admin
+      ? db.roleRequest.count({
+          where: {
+            status: 'PENDING',
+            userId: { not: user.id },
+            user: { institutionId: user.institutionId },
+          },
+        })
+      : null,
+    ['profile', 'notifications'].includes(view) ||
+    (view === 'overview' && reader && !officer && !admin && !reviewer)
+      ? db.roleRequest.findMany({
+          where: { userId: user.id },
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          take: 20,
+        })
+      : [],
+  ]);
   const hasMore =
     browsingNotices && results.length > pageSize && page < maxPage;
   const items = browsingNotices ? results.slice(0, pageSize) : results;
@@ -504,6 +525,7 @@ export default async function Portal({
     cases: 'Confidential case workspace',
     accounts: 'Platform administration',
     profile: 'My profile',
+    notifications: 'Notifications',
   };
   const descriptions: Partial<Record<View, string>> = {
     profile: 'Review your account details and personalize your workspace.',
@@ -521,6 +543,33 @@ export default async function Portal({
       : null;
   const listTitle = view === 'overview' ? 'Latest published updates' : null;
   const overview = view === 'overview';
+  const desk = admin
+    ? 'admin'
+    : officer
+      ? 'officer'
+      : reviewer
+        ? 'reviewer'
+        : 'student';
+  const dashboards = {
+    admin: {
+      heading: 'Access administration',
+      summary: 'Review role requests and manage workspace access.',
+    },
+    officer: {
+      heading: 'Publication desk',
+      summary: 'Draft, review and publish official placement notices.',
+    },
+    reviewer: {
+      heading: 'Grievance review',
+      summary: 'Check the availability of the confidential case workspace.',
+    },
+    student: {
+      heading: 'Placement bulletin',
+      summary:
+        'Follow official placement updates and corrections from your university.',
+    },
+  };
+  const dashboard = dashboards[desk];
   const shortcuts = [
     ...(reviewCount !== null
       ? [
@@ -543,6 +592,26 @@ export default async function Portal({
               pendingRoleCount === 1
                 ? '1 role request waiting for a decision'
                 : `${pendingRoleCount} role requests waiting for a decision`,
+          },
+        ]
+      : []),
+    ...(desk === 'student'
+      ? [
+          {
+            view: 'notifications' as const,
+            title: 'Request updates',
+            summary: myRequests[0]
+              ? `${roleNames[myRequests[0].role]} · ${requestStatus(myRequests[0].status)}`
+              : 'Check the status of role requests',
+          },
+        ]
+      : []),
+    ...(reviewer
+      ? [
+          {
+            view: 'cases' as const,
+            title: 'Case workspace',
+            summary: 'View confidential case availability',
           },
         ]
       : []),
@@ -576,6 +645,7 @@ export default async function Portal({
       title={labels[view]}
       displayName={displayName}
       role={role}
+      pendingRequests={pendingRoleCount ?? 0}
       signOutAction={async () => {
         'use server';
         await signOutCurrent();
@@ -583,20 +653,19 @@ export default async function Portal({
       }}
     >
       <div
-        className={overview ? 'page-heading dashboard-heading' : 'page-heading'}
+        className={
+          overview
+            ? 'page-heading dashboard-heading desk-heading'
+            : 'page-heading'
+        }
+        data-desk={overview ? desk : undefined}
       >
         <div>
           {overview && <p className="dashboard-role">{role}</p>}
           <h1>
-            {view === 'overview'
-              ? officer
-                ? 'Publication desk'
-                : reader
-                  ? 'Placement bulletin'
-                  : 'Overview'
-              : (detailTitle ?? labels[view])}
+            {overview ? dashboard.heading : (detailTitle ?? labels[view])}
           </h1>
-          {view === 'overview' && <p>Signed in as {displayName}</p>}
+          {overview && <p>{dashboard.summary}</p>}
           {!noticeId && descriptions[view] && <p>{descriptions[view]}</p>}
         </div>
         {officer && ['overview', 'announcements'].includes(view) && (
@@ -644,7 +713,116 @@ export default async function Portal({
           )}
         </form>
       )}
-      {overview && items.length > 0 && (
+      {overview && admin && (
+        <section className="panel desk-section" aria-labelledby="access-queue">
+          <div className="list-heading">
+            <h2 id="access-queue">Access review queue</h2>
+            <Link className="text-link" href={viewUrl('accounts')}>
+              Manage accounts →
+            </Link>
+          </div>
+          <p>
+            {pendingRoleCount ?? 0} pending role{' '}
+            {pendingRoleCount === 1 ? 'request' : 'requests'}
+          </p>
+          {requests.slice(0, 3).map((request) => (
+            <Link
+              className="activity-row"
+              key={request.id}
+              href={`${viewUrl('accounts')}#request-${request.id}`}
+            >
+              <span>
+                <strong>{request.user.name}</strong>
+                <small>{roleNames[request.role]}</small>
+              </span>
+              <span>Review →</span>
+            </Link>
+          ))}
+        </section>
+      )}
+      {overview && officer && (
+        <section className="panel desk-section publication-queue">
+          <div>
+            <h2>Publication queue</h2>
+            <p>{reviewCount ?? 0} notices ready for review or publication</p>
+          </div>
+          <Link className="button outline" href={viewUrl('review')}>
+            Open review queue
+          </Link>
+        </section>
+      )}
+      {overview && reviewer && (
+        <section className="panel desk-section case-status">
+          <h2>Confidential cases</h2>
+          <p>
+            Case handling is disabled in this prototype. No confidential records
+            are collected.
+          </p>
+          <Link className="text-link" href={viewUrl('cases')}>
+            View case workspace →
+          </Link>
+        </section>
+      )}
+      {view === 'notifications' && (
+        <div className="activity-grid">
+          {admin && (
+            <section className="panel desk-section">
+              <h2>Requests to review</h2>
+              {pendingRoleCount !== null &&
+                pendingRoleCount > requests.length && (
+                  <p>
+                    Showing the oldest {requests.length} of {pendingRoleCount}{' '}
+                    pending requests.
+                  </p>
+                )}
+              {requests.length === 0 && <p>No pending requests.</p>}
+              {requests.map((request) => (
+                <Link
+                  className="activity-row"
+                  key={request.id}
+                  href={`${viewUrl('accounts')}#request-${request.id}`}
+                >
+                  <span>
+                    <strong>
+                      {request.user.name} requested {roleNames[request.role]}
+                    </strong>
+                    <small>{date.format(request.createdAt)}</small>
+                  </span>
+                  <span>Review →</span>
+                </Link>
+              ))}
+            </section>
+          )}
+          <section className="panel desk-section">
+            <h2>My role requests</h2>
+            {myRequests.length === 0 && <p>No role requests yet.</p>}
+            {myRequests.map((request) => (
+              <Link
+                className="activity-row"
+                key={request.id}
+                href={`${viewUrl('profile')}#request-${request.id}`}
+              >
+                <span>
+                  <strong>{roleNames[request.role]}</strong>
+                  <small>
+                    {date.format(request.reviewedAt ?? request.createdAt)}
+                  </small>
+                </span>
+                <span className="request-status" data-status={request.status}>
+                  {requestStatus(request.status)}
+                </span>
+              </Link>
+            ))}
+            <Link
+              className="text-link"
+              href={`${viewUrl('profile')}#role-requests`}
+            >
+              Manage role requests →
+            </Link>
+          </section>
+        </div>
+      )}
+      {overview && desk === 'student' && items.length > 0 && (
         <AnnouncementCarousel
           items={items.slice(0, 3).map((item) => {
             const timestamp = item.publishedAt ?? item.createdAt;
@@ -780,7 +958,7 @@ export default async function Portal({
         ) : (
           <Composer target={target} />
         ))}
-      {(view === 'cases' || (view === 'overview' && !reader && reviewer)) && (
+      {view === 'cases' && (
         <section className="panel empty">
           <h2>Confidential case workspace</h2>
           <p>
@@ -789,23 +967,21 @@ export default async function Portal({
           </p>
         </section>
       )}
-      {view === 'overview' && !reader && admin && (
-        <section className="panel empty">
-          <h2>Platform administration</h2>
-          <p>Review synthetic accounts and their active roles.</p>
-          <Link className="text-link" href={viewUrl('accounts')}>
-            View accounts →
-          </Link>
-        </section>
-      )}
       {view === 'accounts' && (
         <section className="panel">
           <h2>Pending role requests</h2>
+          <Link className="text-link" href={viewUrl('notifications')}>
+            Open notifications →
+          </Link>
           {requests.length === 0 ? (
             <p>No pending requests.</p>
           ) : (
             requests.map((request) => (
-              <div key={request.id}>
+              <div
+                className="request-entry"
+                id={`request-${request.id}`}
+                key={request.id}
+              >
                 <p>
                   {request.user.name} ({request.user.email}) requests{' '}
                   {roleNames[request.role]}
@@ -903,13 +1079,13 @@ export default async function Portal({
         </div>
       )}
       {view === 'profile' && (
-        <section className="panel">
+        <section className="panel desk-section" id="role-requests">
           <h2>Request a privileged role</h2>
           <p>
             Requests require administrator approval. Your student access remains
             available while you wait.
           </p>
-          <form action={requestRole}>
+          <form className="request-form" action={requestRole}>
             <label htmlFor="role-request">Role</label>{' '}
             <select id="role-request" name="role" required>
               <option value="">Select a role</option>
@@ -928,11 +1104,28 @@ export default async function Portal({
               assigned.
             </p>
           )}
-          {requests.map((request) => (
-            <p key={request.id}>
-              {roleNames[request.role]} · {request.status.toLowerCase()}
-            </p>
+          {myRequests.map((request) => (
+            <div
+              className="activity-row"
+              id={`request-${request.id}`}
+              key={request.id}
+            >
+              <span>
+                <strong>{roleNames[request.role]}</strong>
+                <small>
+                  {date.format(request.reviewedAt ?? request.createdAt)}
+                </small>
+              </span>
+              <span className="request-status" data-status={request.status}>
+                {requestStatus(request.status)}
+              </span>
+            </div>
           ))}
+          {myRequests.length > 0 && (
+            <Link className="text-link" href={viewUrl('notifications')}>
+              See request notifications →
+            </Link>
+          )}
         </section>
       )}
       {view === 'profile' && (
@@ -941,7 +1134,7 @@ export default async function Portal({
           role={role}
           pages={startPages}
           saved={params.result === 'profile-saved'}
-          error={params.error}
+          error={params.error === 'role' ? undefined : params.error}
         />
       )}
     </WorkspaceFrame>

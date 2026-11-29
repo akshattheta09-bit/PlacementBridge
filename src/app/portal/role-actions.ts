@@ -34,7 +34,7 @@ export async function reviewRole(form: FormData) {
   const decision = form.get('decision');
   if (typeof id !== 'string' || (decision !== 'approve' && decision !== 'deny'))
     throw new Error('Invalid request');
-  await db.$transaction(async (tx) => {
+  const reviewed = await db.$transaction(async (tx) => {
     const request = await tx.roleRequest.findFirst({
       where: {
         id,
@@ -42,8 +42,7 @@ export async function reviewRole(form: FormData) {
         user: { institutionId: actor.institutionId },
       },
     });
-    if (!request || request.userId === actor.id)
-      throw new Error('Request unavailable');
+    if (!request || request.userId === actor.id) return false;
     const changed = await tx.roleRequest.updateMany({
       where: { id, status: 'PENDING' },
       data: {
@@ -52,7 +51,7 @@ export async function reviewRole(form: FormData) {
         reviewedAt: new Date(),
       },
     });
-    if (changed.count !== 1) throw new Error('Request already reviewed');
+    if (changed.count !== 1) return false;
     if (decision === 'approve')
       await tx.roleAssignment.upsert({
         where: { userId_role: { userId: request.userId, role: request.role } },
@@ -67,9 +66,15 @@ export async function reviewRole(form: FormData) {
         resourceId: request.userId,
       },
     });
+    return true;
   });
   revalidatePath('/portal');
-  redirect('/portal?view=accounts');
+  const result = reviewed
+    ? decision === 'approve'
+      ? 'role-approved'
+      : 'role-denied'
+    : 'role-unavailable';
+  redirect(`/portal?view=accounts&result=${result}`);
 }
 
 export async function revokeRole(form: FormData) {
