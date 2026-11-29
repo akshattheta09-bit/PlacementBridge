@@ -11,6 +11,7 @@ import {
   type View,
 } from '@/lib/workspace';
 import { Profile } from './profile';
+import { AnnouncementCarousel } from './announcement-carousel';
 import { WorkspaceFrame } from './workspace-frame';
 import { change, create } from './actions';
 import {
@@ -642,6 +643,22 @@ export default async function Portal({
             </Link>
           )}
         </form>
+      )}
+      {overview && items.length > 0 && (
+        <AnnouncementCarousel
+          items={items.slice(0, 3).map((item) => {
+            const timestamp = item.publishedAt ?? item.createdAt;
+            return {
+              id: item.id,
+              title: item.title,
+              summary: item.summary,
+              href: `${viewUrl(item.correctionOf ? 'corrections' : 'announcements')}&notice=${item.id}`,
+              date: date.format(timestamp),
+              dateTime: timestamp.toISOString(),
+              correction: Boolean(item.correctionOf),
+            };
+          })}
+        />
       )}
       <div className={overview && list ? 'dashboard-layout' : undefined}>
         {list && (
