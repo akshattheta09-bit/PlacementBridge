@@ -6,6 +6,16 @@ import { viewUrl, type View } from '@/lib/workspace';
 import { Brand } from '../identity';
 
 const sidebarPreference = 'placementbridge.sidebar-collapsed';
+const navSymbols: Record<View, string> = {
+  overview: '▦',
+  announcements: '▤',
+  corrections: '↺',
+  review: '✓',
+  compose: '+',
+  cases: '▣',
+  accounts: '♙',
+  profile: '○',
+};
 const mobileViewport = '(max-width: 760px)';
 
 type FrameProps = {
@@ -73,6 +83,14 @@ export function WorkspaceFrame({
       <>
         <div className="sidebar-title">
           <Brand />
+          <Link
+            className="sidebar-mark"
+            href="/"
+            aria-label="PlacementBridge home"
+            title="PlacementBridge home"
+          >
+            PB
+          </Link>
         </div>
         <div className="sidebar-role">{role}</div>
         <nav className="workspace-nav" aria-label="Workspace">
@@ -82,8 +100,12 @@ export function WorkspaceFrame({
               href={viewUrl(destination)}
               aria-current={view === destination ? 'page' : undefined}
               onClick={onNavigate}
+              title={label}
             >
-              {label}
+              <span className="workspace-nav-symbol" aria-hidden="true">
+                {navSymbols[destination]}
+              </span>
+              <span className="workspace-nav-label">{label}</span>
             </Link>
           ))}
         </nav>
@@ -110,11 +132,7 @@ export function WorkspaceFrame({
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <aside
-        className="workspace-sidebar"
-        id="workspace-sidebar"
-        inert={collapsed}
-      >
+      <aside className="workspace-sidebar" id="workspace-sidebar">
         {sidebar()}
       </aside>
       <dialog
@@ -181,12 +199,15 @@ export function WorkspaceFrame({
           <div className="workspace-toolbar-actions">
             <span className="demo-label">Synthetic demo</span>
             <Link
-              className="avatar workspace-profile"
+              className="workspace-profile"
               href={viewUrl('profile')}
               aria-label="Open my profile"
               title="My profile"
             >
-              <span aria-hidden="true">{initials}</span>
+              <span className="avatar" aria-hidden="true">
+                {initials}
+              </span>
+              <span className="profile-link-label">My profile</span>
             </Link>
           </div>
         </header>

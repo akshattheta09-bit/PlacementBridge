@@ -3,15 +3,13 @@
   grid-template-columns: 232px minmax(0, 1fr);
 }
 .workspace[data-sidebar='collapsed'] {
-  grid-template-columns: 0 minmax(0, 1fr);
+  grid-template-columns: 68px minmax(0, 1fr);
 }
 .workspace-sidebar {
   overflow-y: auto;
 }
 .workspace[data-sidebar='collapsed'] .workspace-sidebar {
-  padding-inline: 0;
-  border: 0;
-  visibility: hidden;
+  padding-inline: 8px;
 }
 .workspace-body {
   container: workspace / inline-size;
@@ -290,4 +288,89 @@
 }
 .notice {
   scroll-margin-top: 74px;
+}
+
+.sidebar-mark {
+  display: none;
+}
+.workspace-nav-symbol {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 20px;
+  font-size: 17px;
+}
+.workspace-nav a {
+  gap: 8px;
+}
+.workspace[data-sidebar='collapsed']
+  .workspace-sidebar
+  .sidebar-title
+  .wordmark,
+.workspace[data-sidebar='collapsed'] .workspace-sidebar .sidebar-role,
+.workspace[data-sidebar='collapsed'] .workspace-sidebar .sidebar-account {
+  display: none;
+}
+.workspace[data-sidebar='collapsed'] .workspace-sidebar .sidebar-mark {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius);
+  background: var(--selected);
+  font-weight: 750;
+}
+.workspace[data-sidebar='collapsed'] .workspace-sidebar .workspace-nav a {
+  justify-content: center;
+  padding-inline: 0;
+}
+.workspace[data-sidebar='collapsed'] .workspace-sidebar .workspace-nav-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.workspace-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  height: auto;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+}
+.workspace-profile .avatar {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+}
+.profile-link-label {
+  font-weight: 650;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .workspace-toolbar-actions .demo-label {
+    display: none;
+  }
+  .workspace-profile {
+    padding-inline: 5px;
+  }
+}
+
+.login-profile-option,
+.form .login-profile-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px 14px;
+  font-size: 14px;
+}
+.login-profile-option input,
+.form .login-profile-option input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--brand);
 }

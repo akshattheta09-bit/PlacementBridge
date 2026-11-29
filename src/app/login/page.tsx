@@ -1,10 +1,23 @@
 import { AuthError } from 'next-auth';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { currentUser, signIn } from '@/lib/auth';
 import { Brand } from '../identity';
 import { supabase } from '@/lib/supabase';
+import {
+  profileIntentCookie,
+  signInDestination,
+} from '@/lib/sign-in-destination';
+
+function ProfileOption() {
+  return (
+    <label className="login-profile-option">
+      <input type="checkbox" name="openProfile" value="yes" /> Open my profile
+      after sign-in
+    </label>
+  );
+}
 
 const demoAccounts = [
   ['Student', 'student@example.test'],
@@ -35,12 +48,13 @@ async function localDemoEnabled() {
 async function authenticate(
   email: FormDataEntryValue | null,
   password: FormDataEntryValue | null,
+  openProfile: boolean,
 ) {
   try {
     await signIn('credentials', {
       email,
       password,
-      redirectTo: '/portal?start=1',
+      redirectTo: signInDestination(openProfile),
     });
   } catch (error) {
     if (error instanceof AuthError) redirect('/login?error=1');
@@ -92,7 +106,7 @@ export default async function Login({
           )}
           {googleEnabled && (
             <form
-              action={async () => {
+              action={async (form) => {
                 'use server';
                 const client = await supabase();
                 const appUrl = process.env.APP_URL;
@@ -104,9 +118,22 @@ export default async function Login({
                   },
                 });
                 if (error || !data.url) redirect('/login?error=oauth');
+                const store = await cookies();
+                store.set(
+                  profileIntentCookie,
+                  form.get('openProfile') === 'yes' ? 'profile' : 'workspace',
+                  {
+                    httpOnly: true,
+                    sameSite: 'lax',
+                    secure: new URL(appUrl).protocol === 'https:',
+                    path: '/auth/callback',
+                    maxAge: 600,
+                  },
+                );
                 redirect(data.url);
               }}
             >
+              <ProfileOption />
               <button className="button">Continue with Google</button>
             </form>
           )}
@@ -116,7 +143,11 @@ export default async function Login({
               className="form"
               action={async (data) => {
                 'use server';
-                await authenticate(data.get('email'), data.get('password'));
+                await authenticate(
+                  data.get('email'),
+                  data.get('password'),
+                  data.get('openProfile') === 'yes',
+                );
               }}
             >
               <label htmlFor="email">Email</label>
@@ -135,6 +166,7 @@ export default async function Login({
                 required
                 autoComplete="current-password"
               />
+              <ProfileOption />
               <button className="button">Sign in</button>
             </form>
           )}
@@ -157,9 +189,14 @@ export default async function Login({
                   ([, email]) => email === data.get('account'),
                 );
                 if (!account) redirect('/login?error=1');
-                await authenticate(account[1], process.env.DEMO_PASSWORD!);
+                await authenticate(
+                  account[1],
+                  process.env.DEMO_PASSWORD!,
+                  data.get('openProfile') === 'yes',
+                );
               }}
             >
+              <ProfileOption />
               <div>
                 {demoAccounts.map(([label, email]) => (
                   <button
