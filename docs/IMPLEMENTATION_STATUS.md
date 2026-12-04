@@ -33,3 +33,7 @@ The in-app inbox reads the existing role request records. Administrators see pen
 ## Responsive account management
 
 The administrator directory keeps a desktop table and stacks each account’s details and actions when the workspace narrows. The mobile toolbar has 44 px controls, student notice search wraps, and correction details stack on narrow screens. Browser checks covered the account directory at 320, 375, 820, and 1440 px, plus the student dashboard, notifications, profile, and sign-in at 320 px.
+
+## Local workspace entry
+
+With local account selection enabled, sign-in opens a role picker for Student, Placement officer, Second officer, Grievance reviewer and Administrator. The second officer starts in the review queue, and all five entries support opening the profile first. The picker uses seeded accounts through the existing sign-in flow and is restricted to the configured loopback development origin.

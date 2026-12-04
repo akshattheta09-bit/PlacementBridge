@@ -220,7 +220,7 @@ export function WorkspaceFrame({
                 </span>
               )}
             </Link>
-            <span className="demo-label">Synthetic demo</span>
+            <span className="demo-label">Sample data</span>
             <Link
               className="workspace-profile"
               href={viewUrl('profile')}

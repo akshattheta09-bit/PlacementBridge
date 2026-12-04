@@ -627,24 +627,21 @@ td {
   font-size: 14px;
   line-height: 1.55;
 }
-.demo-panel {
-  background: light-dark(#edf1f6, #192332);
-}
-.demo-picker {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
 .demo-picker > div {
   display: grid;
-  gap: 0;
+  margin-bottom: 16px;
 }
 .demo-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   text-align: left;
-  padding: 9px 10px;
-  min-height: 46px;
+  padding: 10px;
+  min-height: 48px;
   border-bottom: 1px solid var(--line);
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 650;
   color: var(--brand);
 }
 .demo-account:first-child {
@@ -652,10 +649,6 @@ td {
 }
 .demo-account:hover {
   background: light-dark(#e0e8f2, #293b55);
-}
-.demo-account span,
-.demo-account small {
-  display: block;
 }
 .demo-account span {
   font-weight: 650;

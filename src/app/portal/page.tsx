@@ -649,7 +649,7 @@ export default async function Portal({
       signOutAction={async () => {
         'use server';
         await signOutCurrent();
-        redirect('/');
+        redirect('/login');
       }}
     >
       <div

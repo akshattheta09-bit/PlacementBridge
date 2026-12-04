@@ -39,23 +39,24 @@ async function localDemoEnabled() {
   const url = URL.canParse(process.env.AUTH_URL ?? '')
     ? new URL(process.env.AUTH_URL!)
     : null;
-  return (
-    !!url &&
-    ['localhost', '127.0.0.1'].includes(url.hostname) &&
-    (await headers()).get('host') === url.host
-  );
+  const loopbackNames = ['localhost', '127.0.0.1'];
+  if (!url || !loopbackNames.includes(url.hostname)) return false;
+  const host = (await headers()).get('host');
+  const port = url.port ? `:${url.port}` : '';
+  return loopbackNames.some((name) => host === `${name}${port}`);
 }
 
 async function authenticate(
   email: FormDataEntryValue | null,
   password: FormDataEntryValue | null,
   openProfile: boolean,
+  destination = signInDestination(openProfile),
 ) {
   try {
     await signIn('credentials', {
       email,
       password,
-      redirectTo: signInDestination(openProfile),
+      redirectTo: destination,
     });
   } catch (error) {
     if (error instanceof AuthError) redirect('/login?error=1');
@@ -80,6 +81,7 @@ export default async function Login({
     !process.env.SUPABASE_PUBLISHABLE_KEY &&
     process.env.APP_MODE === 'development' &&
     process.env.NODE_ENV !== 'production';
+  const showWorkspacePicker = demoEnabled && (await localDemoEnabled());
   return (
     <div className="login-site">
       <header className="site-header login-header container">
@@ -93,19 +95,25 @@ export default async function Login({
       </header>
       <main className="login-shell" id="main-content">
         <section className="login-panel">
-          <h1>Sign in to PlacementBridge</h1>
+          <h1>
+            {showWorkspacePicker
+              ? 'Choose a workspace'
+              : 'Sign in to PlacementBridge'}
+          </h1>
           <p className="login-description">
-            {googleEnabled
-              ? 'Sign in with Google to register as a student. Other roles require administrator approval.'
-              : demoEnabled
-                ? 'Sign in with a local demo account.'
-                : 'Sign-in is unavailable until Google authentication is configured.'}
+            {showWorkspacePicker
+              ? 'Select a role to open its dashboard.'
+              : googleEnabled
+                ? 'Sign in with Google to register as a student. Other roles require administrator approval.'
+                : demoEnabled
+                  ? 'Sign in with your local account.'
+                  : 'Sign-in is unavailable until Google authentication is configured.'}
           </p>
           {error && (
             <p className="feedback error" role="alert">
               {error === 'oauth'
                 ? 'Google sign-in did not complete. Please try again.'
-                : 'Sign-in failed. Check your demo credentials.'}
+                : 'Sign-in failed. Try again or check your local account settings.'}
             </p>
           )}
           {googleEnabled && (
@@ -141,7 +149,7 @@ export default async function Login({
               <button className="button">Continue with Google</button>
             </form>
           )}
-          {demoEnabled && (
+          {demoEnabled && !showWorkspacePicker && (
             <form
               id="credentials"
               className="form"
@@ -174,16 +182,7 @@ export default async function Login({
               <button className="button">Sign in</button>
             </form>
           )}
-        </section>
-        {demoEnabled && (await localDemoEnabled()) && (
-          <aside
-            className="login-panel demo-panel"
-            aria-labelledby="demo-accounts"
-          >
-            <h2 id="demo-accounts">Demo accounts</h2>
-            <p className="login-description">
-              Choose a role to sign in with a synthetic account.
-            </p>
+          {showWorkspacePicker && (
             <form
               className="demo-picker"
               action={async (data) => {
@@ -197,10 +196,13 @@ export default async function Login({
                   account[1],
                   process.env.DEMO_PASSWORD!,
                   data.get('openProfile') === 'yes',
+                  account[1] === 'approver@example.test' &&
+                    data.get('openProfile') !== 'yes'
+                    ? '/portal?view=review'
+                    : undefined,
                 );
               }}
             >
-              <ProfileOption />
               <div>
                 {demoAccounts.map(([label, email]) => (
                   <button
@@ -210,13 +212,14 @@ export default async function Login({
                     value={email}
                   >
                     <span>{label}</span>
-                    <small>{email}</small>
+                    <span aria-hidden="true">→</span>
                   </button>
                 ))}
               </div>
+              <ProfileOption />
             </form>
-          </aside>
-        )}
+          )}
+        </section>
       </main>
     </div>
   );

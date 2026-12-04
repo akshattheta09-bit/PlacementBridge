@@ -33,7 +33,7 @@ export default function Home() {
             </p>
             <div className="hero-actions">
               <Link className="button" href="/login">
-                Open the demo workspace <span aria-hidden="true">→</span>
+                Open PlacementBridge <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
@@ -63,7 +63,7 @@ export default function Home() {
       <footer className="site-footer container">
         <Brand />
         <p>
-          Independent academic prototype · All demonstration records are
+          Independent academic prototype · All sample records are
           synthetic
         </p>
       </footer>
