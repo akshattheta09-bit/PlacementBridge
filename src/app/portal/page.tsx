@@ -1005,28 +1005,46 @@ export default async function Portal({
         </section>
       )}
       {view === 'accounts' && (
-        <div className="panel table-wrap">
-          <table>
+        <div className="panel accounts-directory">
+          <table role="table">
             <caption>Synthetic accounts · showing up to 100</caption>
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Roles</th>
-                <th scope="col">Account status</th>
-                <th scope="col">Actions</th>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">
+                  Name
+                </th>
+                <th role="columnheader" scope="col">
+                  Roles
+                </th>
+                <th role="columnheader" scope="col">
+                  Account status
+                </th>
+                <th role="columnheader" scope="col">
+                  Actions
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {accounts.map((account) => (
-                <tr key={account.id}>
-                  <td>{account.name}</td>
-                  <td>
+                <tr role="row" key={account.id}>
+                  <th role="rowheader" scope="row">
+                    {account.name}
+                  </th>
+                  <td role="cell">
+                    <span className="account-cell-label" aria-hidden="true">
+                      Roles
+                    </span>
                     {account.roles
                       .map(({ role }) => roleNames[role])
                       .join(', ') || 'No active role'}
                   </td>
-                  <td>{account.active ? 'Active' : 'Inactive'}</td>
-                  <td>
+                  <td role="cell">
+                    <span className="account-cell-label" aria-hidden="true">
+                      Account status
+                    </span>
+                    {account.active ? 'Active' : 'Inactive'}
+                  </td>
+                  <td role="cell" className="account-actions">
                     {account.id !== user.id && account.active && (
                       <form action={assignRole}>
                         <input type="hidden" name="userId" value={account.id} />

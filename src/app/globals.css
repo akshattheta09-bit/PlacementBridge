@@ -470,9 +470,6 @@ textarea {
   display: inline-block;
   margin-top: 8px;
 }
-.table-wrap {
-  overflow-x: auto;
-}
 table {
   border-collapse: collapse;
   width: 100%;

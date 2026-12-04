@@ -222,3 +222,103 @@ a.activity-row:hover {
     flex-wrap: wrap;
   }
 }
+
+.accounts-directory th,
+.accounts-directory td {
+  vertical-align: top;
+}
+.accounts-directory th[scope='row'] {
+  font-weight: 650;
+}
+.account-cell-label {
+  display: none;
+}
+.account-actions form + form {
+  margin-top: 8px;
+}
+.account-actions label {
+  display: block;
+  margin-bottom: 4px;
+}
+.account-actions select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin-inline-end: 8px;
+  margin-bottom: 6px;
+}
+.account-actions form > button {
+  min-height: 44px;
+}
+
+@container workspace (max-width: 700px) {
+  .workspace-toolbar-actions .profile-link-label {
+    display: none;
+  }
+  .accounts-directory table,
+  .accounts-directory caption,
+  .accounts-directory tbody {
+    display: block;
+  }
+  .accounts-directory thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .accounts-directory tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 16px;
+    border-top: 1px solid var(--line);
+    padding-block: 14px;
+  }
+  .accounts-directory tbody th,
+  .accounts-directory tbody td {
+    border: 0;
+    padding: 0;
+  }
+  .accounts-directory tbody th,
+  .accounts-directory .account-actions {
+    grid-column: 1 / -1;
+  }
+  .accounts-directory .account-actions:not(:empty) {
+    padding-top: 6px;
+  }
+  .account-cell-label {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+  }
+}
+
+@container workspace (max-width: 460px) {
+  .workspace-toolbar-actions .demo-label {
+    display: none;
+  }
+  .workspace-bar .menu-toggle,
+  .workspace-bar .theme-switch,
+  .workspace-bar .inbox-link,
+  .workspace-bar .workspace-profile {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .workspace-bar .workspace-profile {
+    justify-content: center;
+  }
+  .correction-note div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .dashboard-search > div {
+    flex-wrap: wrap;
+  }
+  .dashboard-search input {
+    flex-basis: 100%;
+  }
+}

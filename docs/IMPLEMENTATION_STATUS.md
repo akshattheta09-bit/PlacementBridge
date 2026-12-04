@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-11-29.
+Last updated: 2026-12-04.
 
 | Module | Status | Working functionality | Remaining / limitations | Security review | Tests |
 |---|---|---|---|---|---|
@@ -29,3 +29,7 @@ The landing page, sign-in, and workspace share System, Light, and Dark settings.
 The student bulletin, officer publication desk, grievance reviewer workspace and administrator access queue prioritize the work available to each role. Both demonstration officers share the officer role and independent review rules. Accounts with multiple roles land on the highest-priority dashboard in this order: administrator, officer, reviewer, student.
 
 The in-app inbox reads the existing role request records. Administrators see pending requests from their institution and applicants see their own latest requests and decisions. Links open the matching request in Accounts or Profile. This slice needs no migration. Email, push, read tracking and notifications from other modules are outside this slice.
+
+## Responsive account management
+
+The administrator directory keeps a desktop table and stacks each account’s details and actions when the workspace narrows. The mobile toolbar has 44 px controls, student notice search wraps, and correction details stack on narrow screens. Browser checks covered the account directory at 320, 375, 820, and 1440 px, plus the student dashboard, notifications, profile, and sign-in at 320 px.
