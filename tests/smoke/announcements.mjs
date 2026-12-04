@@ -57,12 +57,20 @@ function session() {
   }
   return { request, form };
 }
+async function signIn(client, role) {
+  const page = await client.request('/login');
+  return page.html('.demo-picker').length
+    ? client.form('/login', ($) => $('.demo-picker'), {
+        account: role + '@example.test',
+      })
+    : client.form('/login', ($) => $('#credentials'), {
+        email: role + '@example.test',
+        password: process.env.DEMO_PASSWORD,
+      });
+}
 async function login(role, expected) {
   const client = session();
-  await client.form('/login', ($) => $('#credentials'), {
-    email: role + '@example.test',
-    password: process.env.DEMO_PASSWORD,
-  });
+  await signIn(client, role);
   const overview = await client.request('/portal');
   assert.equal(
     overview
@@ -99,7 +107,7 @@ assert.equal((await guest.request('/portal')).location, '/login');
 const officer = await login('officer', /Announcement workspace/);
 const approver = await login('approver', /Review queue/);
 const student = await login('student', /Official announcements/);
-await login('reviewer', /Confidential case workspace/);
+const reviewer = await login('reviewer', /Case review/);
 const admin = await login('admin', /Platform administration/);
 assert.match(
   (await admin.request('/portal?view=accounts')).html('table').text(),
@@ -134,14 +142,7 @@ try {
   assert.equal(profile('#startPage option[selected]').val(), 'corrections');
   assert.match(profile('.account-identity').text(), /student@example.test/);
   const returningStudent = session();
-  const loginResult = await returningStudent.form(
-    '/login',
-    ($) => $('#credentials'),
-    {
-      email: 'student@example.test',
-      password: process.env.DEMO_PASSWORD,
-    },
-  );
+  const loginResult = await signIn(returningStudent, 'student');
   assert.match(loginResult.location ?? '', /start=1/);
   assert.equal(
     (await returningStudent.request(loginResult.location)).location,
@@ -176,6 +177,30 @@ try {
   });
 }
 
+const casePath = '/portal?view=cases';
+await student.form(casePath, ($) => $('form').has('#case-scenario'), {
+  scenario: 'eligibility',
+});
+assert.match(
+  (await student.request(casePath)).html('main').text(),
+  /Awaiting review/,
+);
+assert.doesNotMatch(
+  (await admin.request(casePath)).html('main').text(),
+  /fictional eligibility decision/,
+);
+await reviewer.form(casePath, ($) => $('form').has('button[value=claim]'), {
+  action: 'claim',
+});
+assert.match(
+  (await student.request(casePath)).html('main').text(),
+  /In review/,
+);
+await reviewer.form(casePath, ($) => $('form').has('button[value=resolve]'), {
+  action: 'resolve',
+});
+assert.match((await student.request(casePath)).html('main').text(), /Resolved/);
+
 // Student access is immediate. Privileged access requires an administrator.
 await student.form(
   profilePath,
@@ -193,7 +218,11 @@ assert.match(
 );
 assert.doesNotMatch(
   (await student.request('/portal?view=cases')).html('main').text(),
-  /Confidential case workspace/,
+  /Case review/,
+);
+assert.match(
+  (await admin.request('/portal?view=notifications')).html('main').text(),
+  /Avery Student requested Grievance reviewer/,
 );
 const pending = (await admin.request('/portal?view=accounts')).html;
 const approval = pending('form').filter(
@@ -214,7 +243,7 @@ await admin.form(
 );
 assert.match(
   (await student.request('/portal?view=cases')).html('main').text(),
-  /Confidential case workspace/,
+  /Case review/,
 );
 await admin.form(
   '/portal?view=accounts',
@@ -227,7 +256,11 @@ await admin.form(
 );
 assert.doesNotMatch(
   (await student.request('/portal?view=cases')).html('main').text(),
-  /Confidential case workspace/,
+  /Case review/,
+);
+assert.match(
+  (await student.request('/portal?view=notifications')).html('main').text(),
+  /Grievance reviewer.*Approved/i,
 );
 // The administrator may also assign a role without a request.
 await admin.form(
@@ -258,8 +291,8 @@ assert.doesNotMatch(
 );
 
 const demo = session();
-const signIn = await demo.request('/login');
-if (signIn.html('.demo-picker').length) {
+const signInPage = await demo.request('/login');
+if (signInPage.html('.demo-picker').length) {
   await demo.form('/login', ($) => $('.demo-picker'), {
     account: 'student@example.test',
   });

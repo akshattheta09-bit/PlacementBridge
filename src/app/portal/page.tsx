@@ -10,6 +10,11 @@ import {
   workspaceNavigation,
   type View,
 } from '@/lib/workspace';
+import {
+  CaseShortcut,
+  sampleCasesEnabled,
+  SupportCases,
+} from './support-cases';
 import { Profile } from './profile';
 import { AnnouncementCarousel } from './announcement-carousel';
 import { WorkspaceFrame } from './workspace-frame';
@@ -51,6 +56,7 @@ const feedback = {
   'role-approved': 'Role request approved.',
   'role-denied': 'Role request denied.',
   'role-unavailable': 'This request is no longer available for review.',
+  'case-submitted': 'Your case was submitted.',
 };
 
 function requestStatus(status: string) {
@@ -522,7 +528,7 @@ export default async function Portal({
     corrections: 'Published corrections',
     review: 'Review queue',
     compose: target ? 'Draft correction' : 'New announcement',
-    cases: 'Confidential case workspace',
+    cases: reviewer ? 'Case review' : 'My support cases',
     accounts: 'Platform administration',
     profile: 'My profile',
     notifications: 'Notifications',
@@ -561,7 +567,7 @@ export default async function Portal({
     },
     reviewer: {
       heading: 'Grievance review',
-      summary: 'Check the availability of the confidential case workspace.',
+      summary: 'Review and resolve student support cases.',
     },
     student: {
       heading: 'Placement bulletin',
@@ -570,6 +576,16 @@ export default async function Portal({
     },
   };
   const dashboard = dashboards[desk];
+  const dashboardLabel = {
+    admin: 'Administrator dashboard',
+    officer:
+      user.institutionId === 'demo-institution' &&
+      user.email === 'approver@example.test'
+        ? 'Second officer dashboard'
+        : 'Placement officer dashboard',
+    reviewer: 'Grievance reviewer dashboard',
+    student: 'Student dashboard',
+  }[desk];
   const shortcuts = [
     ...(reviewCount !== null
       ? [
@@ -611,7 +627,7 @@ export default async function Portal({
           {
             view: 'cases' as const,
             title: 'Case workspace',
-            summary: 'View confidential case availability',
+            summary: 'View the support case queue',
           },
         ]
       : []),
@@ -645,6 +661,7 @@ export default async function Portal({
       title={labels[view]}
       displayName={displayName}
       role={role}
+      dashboardLabel={dashboardLabel}
       pendingRequests={pendingRoleCount ?? 0}
       signOutAction={async () => {
         'use server';
@@ -661,7 +678,9 @@ export default async function Portal({
         data-desk={overview ? desk : undefined}
       >
         <div>
-          {overview && <p className="dashboard-role">{role}</p>}
+          {overview && (
+            <p className="dashboard-role">Signed in as {displayName}</p>
+          )}
           <h1>
             {overview ? dashboard.heading : (detailTitle ?? labels[view])}
           </h1>
@@ -683,7 +702,9 @@ export default async function Portal({
       )}
       {params.error && view !== 'profile' && (
         <p className="feedback error" role="alert">
-          The change could not be saved. Check the notice status and try again.
+          {view === 'cases'
+            ? 'This case update could not be saved. Refresh and try again.'
+            : 'The change could not be saved. Check the notice status and try again.'}
         </p>
       )}
       {browsingNotices && (
@@ -751,18 +772,9 @@ export default async function Portal({
           </Link>
         </section>
       )}
-      {overview && reviewer && (
-        <section className="panel desk-section case-status">
-          <h2>Confidential cases</h2>
-          <p>
-            Case handling is disabled in this prototype. No confidential records
-            are collected.
-          </p>
-          <Link className="text-link" href={viewUrl('cases')}>
-            View case workspace →
-          </Link>
-        </section>
-      )}
+      {overview &&
+        (reviewer || desk === 'student') &&
+        sampleCasesEnabled(user) && <CaseShortcut review={reviewer} />}
       {view === 'notifications' && (
         <div className="activity-grid">
           {admin && (
@@ -958,15 +970,7 @@ export default async function Portal({
         ) : (
           <Composer target={target} />
         ))}
-      {view === 'cases' && (
-        <section className="panel empty">
-          <h2>Confidential case workspace</h2>
-          <p>
-            Case handling is disabled in this prototype. No confidential records
-            are collected.
-          </p>
-        </section>
-      )}
+      {view === 'cases' && <SupportCases actor={user} review={reviewer} />}
       {view === 'accounts' && (
         <section className="panel">
           <h2>Pending role requests</h2>

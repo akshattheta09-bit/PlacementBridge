@@ -322,3 +322,12 @@ a.activity-row:hover {
     flex-basis: 100%;
   }
 }
+
+.workspace-dashboard-label {
+  padding: 8px clamp(14px, 4vw, 58px);
+  border-bottom: 1px solid var(--line);
+  background: var(--selected);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}

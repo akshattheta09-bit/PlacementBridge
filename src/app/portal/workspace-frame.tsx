@@ -3,6 +3,7 @@
 import { ThemeSwitch } from '../theme-switch';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { viewUrl, type View } from '@/lib/workspace';
 import { Brand } from '../identity';
@@ -27,6 +28,7 @@ type FrameProps = {
   title: string;
   displayName: string;
   role: string;
+  dashboardLabel: string;
   pendingRequests: number;
   signOutAction: () => Promise<void>;
   children: ReactNode;
@@ -38,6 +40,7 @@ export function WorkspaceFrame({
   title,
   displayName,
   role,
+  dashboardLabel,
   pendingRequests,
   signOutAction,
   children,
@@ -46,6 +49,25 @@ export function WorkspaceFrame({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (
+      ![
+        'overview',
+        'notifications',
+        'accounts',
+        'cases',
+        'review',
+        'announcements',
+        'corrections',
+      ].includes(view)
+    )
+      return;
+    const refresh = () => router.refresh();
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [router, view]);
 
   useEffect(() => {
     try {
@@ -234,6 +256,7 @@ export function WorkspaceFrame({
             </Link>
           </div>
         </header>
+        <div className="workspace-dashboard-label">{dashboardLabel}</div>
         <main className="workspace-main" id="main-content" tabIndex={-1}>
           {children}
         </main>

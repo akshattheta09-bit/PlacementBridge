@@ -24,9 +24,11 @@ export function workspaceNavigation(
   if (can(roles, 'announcement.create'))
     links.push({ view: 'compose', label: 'New announcement' });
   if (can(roles, 'reviewer.enter'))
-    links.push({ view: 'cases', label: 'Assigned cases' });
+    links.push({ view: 'cases', label: 'Case queue' });
   if (can(roles, 'admin.enter'))
     links.push({ view: 'accounts', label: 'Accounts' });
+  else if (roles.includes('STUDENT'))
+    links.push({ view: 'cases', label: 'My cases' });
   links.push({ view: 'notifications', label: 'Notifications' });
   links.push({ view: 'profile', label: 'My profile' });
   return links;

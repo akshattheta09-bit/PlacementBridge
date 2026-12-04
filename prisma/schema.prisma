@@ -112,3 +112,16 @@ model RoleRequest {
   reviewedAt DateTime?
   @@index([status, createdAt])
 }
+
+model SupportCase {
+  id            String   @id @default(uuid())
+  institutionId String
+  studentId     String
+  reviewerId    String?
+  scenario      String
+  createdAt     DateTime @default(now())
+  resolvedAt    DateTime?
+
+  @@index([institutionId, studentId, createdAt])
+  @@index([institutionId, reviewerId, resolvedAt])
+}
