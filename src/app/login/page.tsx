@@ -82,12 +82,14 @@ export default async function Login({
     process.env.NODE_ENV !== 'production';
   return (
     <div className="login-site">
-      <header className="site-header container">
+      <header className="site-header login-header container">
         <Brand />
-        <ThemeSwitch />
-        <Link className="text-link" href="/">
-          Back to home
-        </Link>
+        <div className="login-header-actions">
+          <ThemeSwitch />
+          <Link className="text-link" href="/">
+            Back to home
+          </Link>
+        </div>
       </header>
       <main className="login-shell" id="main-content">
         <section className="login-panel">

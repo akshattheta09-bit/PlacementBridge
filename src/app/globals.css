@@ -143,11 +143,25 @@ textarea {
 }
 .login-shell {
   width: min(100% - 72px, 920px);
-  margin: clamp(45px, 9vw, 104px) auto;
+  margin: clamp(28px, 6vw, 80px) auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
+}
+.login-header,
+.login-header-actions {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.login-header-actions {
+  display: flex;
+  align-items: center;
+}
+.login-shell > .login-panel:only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 460px);
 }
 .login-panel {
   border: 1px solid var(--line);
